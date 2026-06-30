@@ -17,6 +17,11 @@ target/
 
 # Maven wrapper (keep properties, ignore downloaded jar)
 .mvn/wrapper/maven-wrapper.jar
+# Maven Wrapper
+.mvn/
+mvnw
+mvnw.cmd
+
 
 # Gradle (if mixed build)
 .gradle/
@@ -50,6 +55,8 @@ lerna-debug.log*
 *.ipr
 *.iws
 out/
+/src/main/resources/api_key.yaml
+
 
 # VS Code
 .vscode/

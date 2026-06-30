@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: api_key.yaml
   application:
     name: RecruitingWebsite
   datasource:
@@ -52,12 +54,12 @@ langchain4j:
     dashscope:
       chat-model:
         model-name: qwen-max
-        api-key: sk-58912972eb20496ca874662cd5f608d2   #??ApiKey???获取网址：https://bailian.console.aliyun.com/
+        api-key: ${dashscopeAI.api-key}   #??ApiKey???获取网址：https://bailian.console.aliyun.com/
       streaming-chat-model:
         model-name: qwen-max
-        api-key: sk-58912972eb20496ca874662cd5f608d2   #同上
+        api-key: ${dashscopeAI.api-key}   #同上
       embedding-model:
         model-name: text-embedding-v4
-        api-key: sk-58912972eb20496ca874662cd5f608d2   #同上
+        api-key: ${dashscopeAI.api-key}   #同上
 bigmodel:
-  api-key: 186785af15224a9084a55982f4b86506.WRlGPbiGMjoKOXQr  #??ApiKey???获取网址：https://open.bigmodel.cn/
+  api-key: ${bigmodelAI.api-key}  #??ApiKey???获取网址：https://open.bigmodel.cn/
