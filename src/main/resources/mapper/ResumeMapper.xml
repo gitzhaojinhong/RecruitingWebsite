@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.recruitingwebsite.mapper.ResumeMapper">
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from resume
+        where id = #{id,jdbcType=BIGINT}
+    </delete>
+
+    <insert id="insertSelective" parameterType="com.recruitingwebsite.domain.po.Resume" useGeneratedKeys="true" keyProperty="id">
+        insert into resume
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="jobseekerId != null">
+                jobseeker_id,
+            </if>
+            <if test="title != null">
+                title,
+            </if>
+            <if test="content != null">
+                content,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="jobseekerId != null">
+                #{jobseekerId,jdbcType=BIGINT},
+            </if>
+            <if test="title != null">
+                #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="content != null">
+                #{content,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.recruitingwebsite.domain.po.Resume">
+        update resume
+        <set>
+            <if test="title != null">
+                title = #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="content != null">
+                content = #{content,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultType="com.recruitingwebsite.domain.po.Resume">
+        select id, jobseeker_id, title, content, created_at, updated_at
+        from resume
+        where id = #{id,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectByJobseekerId" parameterType="java.lang.Long" resultType="com.recruitingwebsite.domain.po.Resume">
+        select id, jobseeker_id, title, content, created_at, updated_at
+        from resume
+        where jobseeker_id = #{jobseekerId,jdbcType=BIGINT}
+        order by updated_at desc
+    </select>
+
+</mapper>

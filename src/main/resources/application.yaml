@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: RecruitingWebsite
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/my_recruiting_website?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8
+    username: root
+    password: 123456
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.recruitingwebsite.domain.po
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: com.recruitingwebsite.config.CodeEnumTypeHandler
+pagehelper:
+  # 指定数据库方言
+  helperDialect: mysql
+  # 分页参数合理化，true时pageNum<1会查询第一页，pageNum>pages会查询最后一页
+  reasonable: true
+  # 支持通过 Mapper 接口参数传递 pageNum 和 pageSize
+  support-methods-arguments: true
+  # 默认执行 count 查询
+  default-count: true
+
+logging:
+  level:
+    com.recruitingwebsite.mapper: debug # 输出SQL日志
+
+knife4j:
+  enable: true
+  openapi:
+    title: 用户信息管理接口文档
+    description: 用户信息管理接口文档
+    contact:
+      name: Mr.Zhao
+      email: 2307624581@qq.com
+      url: http://localhost:8080
+    version: 1.0.0
+  group:
+    default:
+      group-name: default
+      api-rule: package
+      api-rule-resources:
+        - com.recruitingwebsite.controller # 指定需要生成文档的Controller包路径
+
+
+
+
+
+langchain4j:
+  community:
+    dashscope:
+      chat-model:
+        model-name: qwen-max
+        api-key: sk-58912972eb20496ca874662cd5f608d2   #??ApiKey???获取网址：https://bailian.console.aliyun.com/
+      streaming-chat-model:
+        model-name: qwen-max
+        api-key: sk-58912972eb20496ca874662cd5f608d2   #同上
+      embedding-model:
+        model-name: text-embedding-v4
+        api-key: sk-58912972eb20496ca874662cd5f608d2   #同上
+bigmodel:
+  api-key: 186785af15224a9084a55982f4b86506.WRlGPbiGMjoKOXQr  #??ApiKey???获取网址：https://open.bigmodel.cn/

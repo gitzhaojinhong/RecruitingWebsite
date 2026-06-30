@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.recruitingwebsite.mapper.InterviewMapper">
+
+    <select id="selectByJobseekerIdWithJoin" resultMap="InterviewResultMapWithJoin">
+        select i.id, i.application_id, i.interview_time, i.interview_location,
+               i.contact_person, i.contact_phone, i.comment, i.status, i.created_at,
+               j.id as j_id, j.title as j_title,
+               c.id as c_id, c.name as c_name
+        from interview i
+        inner join application a on i.application_id = a.id
+        inner join job j on a.job_id = j.id
+        inner join company c on j.company_id = c.id
+        where a.jobseeker_id = #{jobseekerId}
+        <if test="status != null">
+            and i.status = #{status}
+        </if>
+        order by i.interview_time asc
+    </select>
+
+    <select id="selectByApplicationId" resultMap="InterviewResultMapWithJoin">
+        select i.id, i.application_id, i.interview_time, i.interview_location,
+               i.contact_person, i.contact_phone, i.comment, i.status, i.created_at,
+               j.id as j_id, j.title as j_title,
+               c.id as c_id, c.name as c_name
+        from interview i
+        left join application a on i.application_id = a.id
+        left join job j on a.job_id = j.id
+        left join company c on j.company_id = c.id
+        where i.application_id = #{applicationId}
+        limit 1
+    </select>
+
+    <select id="selectHrList" resultMap="HrInterviewResultMap">
+        select i.id, i.application_id, i.interview_time, i.interview_location,
+               i.contact_person, i.contact_phone, i.comment, i.status,
+               i.created_at, i.updated_at,
+               j.id as j_id, j.title as j_title, j.salary_min as j_salary_min,
+               j.salary_max as j_salary_max, j.location as j_location,
+               jt.tag_name,
+               u.name as seeker_name, u.phone as seeker_phone
+        from interview i
+        inner join application a on i.application_id = a.id
+        inner join job j on a.job_id = j.id
+        inner join company c on j.company_id = c.id
+        left join job_tag jt on j.tag_id = jt.id
+        inner join user u on a.jobseeker_id = u.id
+        where c.id = #{companyId}
+        <if test="keyword != null and keyword != ''">
+            and (j.title like concat('%', #{keyword}, '%') or u.name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="tag != null">
+            and j.tag_id = #{tag}
+        </if>
+        <if test="status != null">
+            and i.status = #{status}
+        </if>
+        order by i.created_at desc
+    </select>
+
+    <select id="selectHrDetail" resultMap="HrInterviewDetailResultMap">
+        select i.id, i.application_id, i.interview_time, i.interview_location,
+               i.contact_person, i.contact_phone, i.comment, i.status,
+               i.created_at, i.updated_at,
+               j.id as j_id, j.title as j_title, j.salary_min as j_salary_min,
+               j.salary_max as j_salary_max, j.location as j_location,
+               j.experience as j_experience, j.education as j_education,
+               j.headcount as j_headcount,
+               jt.tag_name,
+               u.name as seeker_name, u.phone as seeker_phone, u.email as seeker_email,
+               r.id as r_id, r.title as r_title, r.content as r_content,
+               r.created_at as r_created_at, r.updated_at as r_updated_at
+        from interview i
+        inner join application a on i.application_id = a.id
+        inner join job j on a.job_id = j.id
+        left join job_tag jt on j.tag_id = jt.id
+        inner join user u on a.jobseeker_id = u.id
+        left join resume r on a.resume_id = r.id
+        where i.id = #{interviewId}
+        limit 1
+    </select>
+
+    <update id="updateStatus">
+        update interview set status = #{status} where id = #{id}
+    </update>
+
+    <update id="updateInterviewInfo" parameterType="com.recruitingwebsite.domain.po.Interview">
+        update interview
+        <set>
+            <if test="interviewTime != null">interview_time = #{interviewTime,jdbcType=TIMESTAMP},</if>
+            <if test="interviewLocation != null">interview_location = #{interviewLocation,jdbcType=VARCHAR},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson,jdbcType=VARCHAR},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone,jdbcType=VARCHAR},</if>
+            updated_at = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <insert id="insertSelective" parameterType="com.recruitingwebsite.domain.po.Interview" useGeneratedKeys="true" keyProperty="id">
+        insert into interview
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">application_id,</if>
+            <if test="interviewTime != null">interview_time,</if>
+            <if test="interviewLocation != null">interview_location,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">#{applicationId,jdbcType=BIGINT},</if>
+            <if test="interviewTime != null">#{interviewTime,jdbcType=TIMESTAMP},</if>
+            <if test="interviewLocation != null">#{interviewLocation,jdbcType=VARCHAR},</if>
+            <if test="contactPerson != null">#{contactPerson,jdbcType=VARCHAR},</if>
+            <if test="contactPhone != null">#{contactPhone,jdbcType=VARCHAR},</if>
+            <if test="status != null">#{status,jdbcType=INTEGER},</if>
+        </trim>
+    </insert>
+
+    <resultMap id="InterviewResultMapWithJoin" type="com.recruitingwebsite.domain.po.Interview">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="application_id" property="applicationId" jdbcType="BIGINT"/>
+        <result column="interview_time" property="interviewTime" jdbcType="TIMESTAMP"/>
+        <result column="interview_location" property="interviewLocation" jdbcType="VARCHAR"/>
+        <result column="contact_person" property="contactPerson" jdbcType="VARCHAR"/>
+        <result column="contact_phone" property="contactPhone" jdbcType="VARCHAR"/>
+        <result column="comment" property="comment" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.po.Job">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+        </association>
+        <association property="company" javaType="com.recruitingwebsite.domain.po.Company">
+            <id column="c_id" property="id" jdbcType="BIGINT"/>
+            <result column="c_name" property="name" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="HrInterviewResultMap" type="com.recruitingwebsite.domain.po.Interview">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="application_id" property="applicationId" jdbcType="BIGINT"/>
+        <result column="interview_time" property="interviewTime" jdbcType="TIMESTAMP"/>
+        <result column="interview_location" property="interviewLocation" jdbcType="VARCHAR"/>
+        <result column="contact_person" property="contactPerson" jdbcType="VARCHAR"/>
+        <result column="contact_phone" property="contactPhone" jdbcType="VARCHAR"/>
+        <result column="comment" property="comment" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.po.Job">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+            <result column="j_salary_min" property="salaryMin" jdbcType="DECIMAL"/>
+            <result column="j_salary_max" property="salaryMax" jdbcType="DECIMAL"/>
+            <result column="j_location" property="location" jdbcType="VARCHAR"/>
+        </association>
+        <association property="tag" javaType="com.recruitingwebsite.domain.po.JobTag">
+            <result column="tag_name" property="tagName" jdbcType="VARCHAR"/>
+        </association>
+        <association property="seeker" javaType="com.recruitingwebsite.domain.po.User">
+            <result column="seeker_name" property="name" jdbcType="VARCHAR"/>
+            <result column="seeker_phone" property="phone" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="HrInterviewDetailResultMap" type="com.recruitingwebsite.domain.po.Interview">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="application_id" property="applicationId" jdbcType="BIGINT"/>
+        <result column="interview_time" property="interviewTime" jdbcType="TIMESTAMP"/>
+        <result column="interview_location" property="interviewLocation" jdbcType="VARCHAR"/>
+        <result column="contact_person" property="contactPerson" jdbcType="VARCHAR"/>
+        <result column="contact_phone" property="contactPhone" jdbcType="VARCHAR"/>
+        <result column="comment" property="comment" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.po.Job">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+            <result column="j_salary_min" property="salaryMin" jdbcType="DECIMAL"/>
+            <result column="j_salary_max" property="salaryMax" jdbcType="DECIMAL"/>
+            <result column="j_location" property="location" jdbcType="VARCHAR"/>
+            <result column="j_experience" property="experience" jdbcType="VARCHAR"/>
+            <result column="j_education" property="education" jdbcType="VARCHAR"/>
+            <result column="j_headcount" property="headcount" jdbcType="INTEGER"/>
+        </association>
+        <association property="tag" javaType="com.recruitingwebsite.domain.po.JobTag">
+            <result column="tag_name" property="tagName" jdbcType="VARCHAR"/>
+        </association>
+        <association property="seeker" javaType="com.recruitingwebsite.domain.po.User">
+            <result column="seeker_name" property="name" jdbcType="VARCHAR"/>
+            <result column="seeker_phone" property="phone" jdbcType="VARCHAR"/>
+            <result column="seeker_email" property="email" jdbcType="VARCHAR"/>
+        </association>
+        <association property="resume" javaType="com.recruitingwebsite.domain.po.Resume">
+            <id column="r_id" property="id" jdbcType="BIGINT"/>
+            <result column="r_title" property="title" jdbcType="VARCHAR"/>
+            <result column="r_content" property="content" jdbcType="LONGVARCHAR"/>
+            <result column="r_created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+            <result column="r_updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        </association>
+    </resultMap>
+
+</mapper>

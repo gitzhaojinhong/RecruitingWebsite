@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.recruitingwebsite.mapper.ApplicationMapper">
+
+    <insert id="insertSelective" parameterType="com.recruitingwebsite.domain.po.Application" useGeneratedKeys="true" keyProperty="id">
+        insert into application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="jobId != null">
+                job_id,
+            </if>
+            <if test="resumeId != null">
+                resume_id,
+            </if>
+            <if test="jobseekerId != null">
+                jobseeker_id,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="jobId != null">
+                #{jobId,jdbcType=BIGINT},
+            </if>
+            <if test="resumeId != null">
+                #{resumeId,jdbcType=BIGINT},
+            </if>
+            <if test="jobseekerId != null">
+                #{jobseekerId,jdbcType=BIGINT},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+
+    <select id="selectByJobseekerIdWithJoin" resultMap="BaseResultMapWithJoin">
+        select a.id, a.job_id, a.resume_id, a.jobseeker_id, a.status, a.created_at, a.updated_at,
+               j.id as j_id, j.title as j_title, j.salary_min as j_salary_min, j.salary_max as j_salary_max, j.location as j_location,
+               c.id as c_id, c.name as c_name
+        from application a
+        left join job j on a.job_id = j.id
+        left join company c on j.company_id = c.id
+        where a.jobseeker_id = #{jobseekerId}
+        <if test="status != null">
+            and a.status = #{status}
+        </if>
+        order by a.created_at desc
+    </select>
+
+    <resultMap id="BaseResultMapWithJoin" type="com.recruitingwebsite.domain.po.Application">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="job_id" property="jobId" jdbcType="BIGINT"/>
+        <result column="resume_id" property="resumeId" jdbcType="BIGINT"/>
+        <result column="jobseeker_id" property="jobseekerId" jdbcType="BIGINT"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.po.Job">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+            <result column="j_salary_min" property="salaryMin" jdbcType="DECIMAL"/>
+            <result column="j_salary_max" property="salaryMax" jdbcType="DECIMAL"/>
+            <result column="j_location" property="location" jdbcType="VARCHAR"/>
+        </association>
+        <association property="company" javaType="com.recruitingwebsite.domain.po.Company">
+            <id column="c_id" property="id" jdbcType="BIGINT"/>
+            <result column="c_name" property="name" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="HrApplicationListMap" type="com.recruitingwebsite.domain.vo.HrApplicationVO">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="tag_name" property="tag" jdbcType="VARCHAR"/>
+        <result column="resume_id" property="resumeId" jdbcType="BIGINT"/>
+        <result column="seeker_name" property="seekerName" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="status_text" property="statusText" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.vo.HrApplicationVO$JobBrief">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+            <result column="j_salary_min" property="salaryMin" jdbcType="DECIMAL"/>
+            <result column="j_salary_max" property="salaryMax" jdbcType="DECIMAL"/>
+            <result column="j_location" property="location" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <select id="selectHrList" resultMap="HrApplicationListMap">
+        select
+          a.id, a.resume_id, a.status,
+          case a.status
+            when 1 then '待处理'
+            when 2 then '已查看'
+            when 3 then '面试中'
+            when 4 then '已录用'
+            when 5 then '已拒绝'
+          end as status_text,
+          a.created_at, a.updated_at,
+          j.id as j_id, j.title as j_title, j.salary_min as j_salary_min, j.salary_max as j_salary_max, j.location as j_location,
+          jt.tag_name as tag_name,
+          u.name as seeker_name
+        from application a
+        inner join job j on a.job_id = j.id
+        left join job_tag jt on j.tag_id = jt.id
+        inner join user u on a.jobseeker_id = u.id
+        where j.company_id = #{companyId}
+        <if test="keyword != null and keyword != ''">
+          and (j.title like concat('%', #{keyword}, '%') or u.name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="tagId != null">
+          and j.tag_id = #{tagId}
+        </if>
+        <if test="status != null">
+          and a.status = #{status}
+        </if>
+        order by a.created_at desc
+    </select>
+
+    <resultMap id="HrApplicationDetailMap" type="com.recruitingwebsite.domain.vo.HrApplicationDetailVO">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="tag_name" property="tag" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="status_text" property="statusText" jdbcType="VARCHAR"/>
+        <result column="seeker_name" property="seekerName" jdbcType="VARCHAR"/>
+        <result column="seeker_phone" property="seekerPhone" jdbcType="VARCHAR"/>
+        <result column="seeker_email" property="seekerEmail" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <association property="job" javaType="com.recruitingwebsite.domain.vo.HrApplicationDetailVO$JobFull">
+            <id column="j_id" property="id" jdbcType="BIGINT"/>
+            <result column="j_title" property="title" jdbcType="VARCHAR"/>
+            <result column="j_salary_min" property="salaryMin" jdbcType="DECIMAL"/>
+            <result column="j_salary_max" property="salaryMax" jdbcType="DECIMAL"/>
+            <result column="j_location" property="location" jdbcType="VARCHAR"/>
+            <result column="j_experience" property="experience" jdbcType="VARCHAR"/>
+            <result column="j_education" property="education" jdbcType="VARCHAR"/>
+            <result column="j_headcount" property="headcount" jdbcType="INTEGER"/>
+        </association>
+        <association property="resume" javaType="com.recruitingwebsite.domain.vo.HrApplicationDetailVO$ResumeInfo">
+            <id column="r_id" property="id" jdbcType="BIGINT"/>
+            <result column="r_title" property="title" jdbcType="VARCHAR"/>
+            <result column="r_content" property="content" jdbcType="VARCHAR"/>
+            <result column="r_created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+            <result column="r_updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        </association>
+    </resultMap>
+
+    <select id="selectHrDetail" resultMap="HrApplicationDetailMap">
+        select
+          a.id, a.status,
+          case a.status
+            when 1 then '待处理'
+            when 2 then '已查看'
+            when 3 then '面试中'
+            when 4 then '已录用'
+            when 5 then '已拒绝'
+          end as status_text,
+          a.created_at, a.updated_at,
+          j.id as j_id, j.title as j_title, j.salary_min as j_salary_min, j.salary_max as j_salary_max,
+          j.location as j_location, j.experience as j_experience, j.education as j_education, j.headcount as j_headcount,
+          jt.tag_name as tag_name,
+          r.id as r_id, r.title as r_title, r.content as r_content, r.created_at as r_created_at, r.updated_at as r_updated_at,
+          u.name as seeker_name, u.phone as seeker_phone, u.email as seeker_email
+        from application a
+        inner join job j on a.job_id = j.id
+        left join job_tag jt on j.tag_id = jt.id
+        inner join resume r on a.resume_id = r.id
+        inner join user u on a.jobseeker_id = u.id
+        where a.id = #{applicationId}
+    </select>
+
+    <update id="updateStatusById">
+        update application set status = #{status} where id = #{id}
+    </update>
+
+</mapper>

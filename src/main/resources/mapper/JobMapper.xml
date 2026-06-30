@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.recruitingwebsite.mapper.JobMapper">
+
+  <resultMap id="SearchResultMap" type="com.recruitingwebsite.domain.dto.JobSearchDTO">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="salary_min" jdbcType="DECIMAL" property="salaryMin" />
+    <result column="salary_max" jdbcType="DECIMAL" property="salaryMax" />
+    <result column="location" jdbcType="VARCHAR" property="location" />
+    <result column="experience" jdbcType="VARCHAR" property="experience" />
+    <result column="education" jdbcType="VARCHAR" property="education" />
+    <result column="headcount" jdbcType="INTEGER" property="headcount" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    <result column="company_id" jdbcType="BIGINT" property="companyId" />
+    <result column="company_name" jdbcType="VARCHAR" property="companyName" />
+    <result column="company_logo" jdbcType="VARCHAR" property="companyLogo" />
+    <result column="company_size" jdbcType="VARCHAR" property="companySize" />
+  </resultMap>
+
+  <select id="searchJobs" parameterType="com.recruitingwebsite.domain.dto.JobQueryParam" resultMap="SearchResultMap">
+    select
+      j.id, j.title, j.salary_min, j.salary_max, j.location,
+      j.experience, j.education, j.headcount, j.description, j.updated_at,
+      c.id as company_id, c.name as company_name, c.logo as company_logo,
+      c.size as company_size
+    from job j
+    left join company c on j.company_id = c.id
+    <if test="tag != null">
+      inner join job_tag jt on j.id = jt.job_id and jt.id = #{tag}
+    </if>
+    <where>
+      <if test="keyword != null and keyword != ''">
+        and j.title like concat('%', #{keyword}, '%')
+      </if>
+      <if test="location != null and location != ''">
+        and j.location like concat('%', #{location}, '%')
+      </if>
+      <if test="experience != null and experience != ''">
+        and j.experience = #{experience}
+      </if>
+      <if test="education != null and education != ''">
+        and j.education = #{education}
+      </if>
+      <if test="salaryMin != null">
+        and j.salary_min &gt;= #{salaryMin}
+      </if>
+      <if test="salaryMax != null">
+        and j.salary_max &lt;= #{salaryMax}
+      </if>
+      <if test="companyId != null">
+        and j.company_id = #{companyId}
+      </if>
+    </where>
+    order by j.updated_at desc
+  </select>
+
+  <resultMap id="HrJobListMap" type="com.recruitingwebsite.domain.vo.HrJobListVO">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="tag_id" jdbcType="BIGINT" property="tagId" />
+    <result column="tag_name" jdbcType="VARCHAR" property="tag" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="salary_min" jdbcType="DECIMAL" property="salaryMin" />
+    <result column="salary_max" jdbcType="DECIMAL" property="salaryMax" />
+    <result column="location" jdbcType="VARCHAR" property="location" />
+    <result column="experience" jdbcType="VARCHAR" property="experience" />
+    <result column="education" jdbcType="VARCHAR" property="education" />
+    <result column="headcount" jdbcType="INTEGER" property="headcount" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="requirements" jdbcType="VARCHAR" property="requirements" />
+    <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+  </resultMap>
+
+  <select id="listHrJobs" resultMap="HrJobListMap">
+    select
+      j.id, j.tag_id, j.title, j.salary_min, j.salary_max, j.location,
+      j.experience, j.education, j.headcount, j.description, j.requirements,
+      j.created_at, j.updated_at,
+      jt.tag_name as tag_name
+    from job j
+    left join job_tag jt on j.tag_id = jt.id
+    where j.company_id = #{companyId}
+    <if test="keyword != null and keyword != ''">
+      and j.title like concat('%', #{keyword}, '%')
+    </if>
+    <if test="tagId != null">
+      and j.tag_id = #{tagId}
+    </if>
+    order by j.updated_at desc
+  </select>
+
+  <select id="selectHrJobById" resultMap="HrJobListMap">
+    select
+      j.id, j.tag_id, j.title, j.salary_min, j.salary_max, j.location,
+      j.experience, j.education, j.headcount, j.description, j.requirements,
+      j.created_at, j.updated_at,
+      jt.tag_name as tag_name
+    from job j
+    left join job_tag jt on j.tag_id = jt.id
+    where j.id = #{jobId}
+  </select>
+
+  <insert id="insertSelective" parameterType="com.recruitingwebsite.domain.po.Job"
+          useGeneratedKeys="true" keyProperty="id">
+    insert into job
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="tagId != null">tag_id,</if>
+      <if test="companyId != null">company_id,</if>
+      <if test="title != null">title,</if>
+      <if test="salaryMin != null">salary_min,</if>
+      <if test="salaryMax != null">salary_max,</if>
+      <if test="location != null">location,</if>
+      <if test="experience != null">experience,</if>
+      <if test="education != null">education,</if>
+      <if test="headcount != null">headcount,</if>
+      <if test="description != null">description,</if>
+      <if test="requirements != null">requirements,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="tagId != null">#{tagId},</if>
+      <if test="companyId != null">#{companyId},</if>
+      <if test="title != null">#{title},</if>
+      <if test="salaryMin != null">#{salaryMin},</if>
+      <if test="salaryMax != null">#{salaryMax},</if>
+      <if test="location != null">#{location},</if>
+      <if test="experience != null">#{experience},</if>
+      <if test="education != null">#{education},</if>
+      <if test="headcount != null">#{headcount},</if>
+      <if test="description != null">#{description},</if>
+      <if test="requirements != null">#{requirements},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.recruitingwebsite.domain.po.Job">
+    update job
+    <set>
+      <if test="tagId != null">tag_id = #{tagId},</if>
+      <if test="title != null">title = #{title},</if>
+      <if test="salaryMin != null">salary_min = #{salaryMin},</if>
+      <if test="salaryMax != null">salary_max = #{salaryMax},</if>
+      <if test="location != null">location = #{location},</if>
+      <if test="experience != null">experience = #{experience},</if>
+      <if test="education != null">education = #{education},</if>
+      <if test="headcount != null">headcount = #{headcount},</if>
+      <if test="description != null">description = #{description},</if>
+      <if test="requirements != null">requirements = #{requirements},</if>
+    </set>
+    where id = #{id}
+  </update>
+
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from job where id = #{id}
+  </delete>
+</mapper>

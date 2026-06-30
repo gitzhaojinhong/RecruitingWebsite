@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.recruitingwebsite.mapper.CompanyMapper">
+
+    <sql id="Base_Column_List">
+        c.id, c.tag_id, c.name, c.size, c.address, c.description, c.logo, c.hr_id, c.created_at, c.updated_at
+    </sql>
+
+    <select id="searchCompanies" resultType="com.recruitingwebsite.domain.po.Company">
+        select
+        <include refid="Base_Column_List"/>,
+        ct.tag_name as companyTag
+        from company c
+        left join company_tag ct on c.tag_id = ct.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and c.name like concat('%', #{keyword}, '%')
+            </if>
+            <if test="tagId != null">
+                and c.tag_id = #{tagId}
+            </if>
+            <if test="size != null and size != ''">
+                and c.size = #{size}
+            </if>
+            <if test="location != null and location != ''">
+                and c.address like concat('%', #{location}, '%')
+            </if>
+        </where>
+        order by c.updated_at desc
+    </select>
+
+    <select id="selectByPrimaryKeyWithJoin" resultType="com.recruitingwebsite.domain.po.Company">
+        select
+        <include refid="Base_Column_List"/>,
+        ct.tag_name as companyTag
+        from company c
+        left join company_tag ct on c.tag_id = ct.id
+        where c.id = #{id}
+    </select>
+
+    <select id="selectByHrId" resultType="com.recruitingwebsite.domain.po.Company">
+        select <include refid="Base_Column_List"/>
+        from company c where c.hr_id = #{hrId}
+        limit 1
+    </select>
+
+    <select id="selectByHrIdWithJoin" resultType="com.recruitingwebsite.domain.po.Company">
+        select
+        <include refid="Base_Column_List"/>,
+        ct.tag_name as companyTag
+        from company c
+        left join company_tag ct on c.tag_id = ct.id
+        where c.hr_id = #{hrId}
+        limit 1
+    </select>
+
+    <insert id="insertSelective" parameterType="com.recruitingwebsite.domain.po.Company" useGeneratedKeys="true" keyProperty="id">
+        insert into company
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="tagId != null">tag_id,</if>
+            <if test="name != null">name,</if>
+            <if test="size != null">size,</if>
+            <if test="address != null">address,</if>
+            <if test="description != null">description,</if>
+            <if test="logo != null">logo,</if>
+            <if test="hrId != null">hr_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="tagId != null">#{tagId,jdbcType=BIGINT},</if>
+            <if test="name != null">#{name,jdbcType=VARCHAR},</if>
+            <if test="size != null">#{size,jdbcType=VARCHAR},</if>
+            <if test="address != null">#{address,jdbcType=VARCHAR},</if>
+            <if test="description != null">#{description,jdbcType=VARCHAR},</if>
+            <if test="logo != null">#{logo,jdbcType=VARCHAR},</if>
+            <if test="hrId != null">#{hrId,jdbcType=BIGINT},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByHrId" parameterType="com.recruitingwebsite.domain.po.Company">
+        update company
+        <set>
+            <if test="tagId != null">tag_id = #{tagId,jdbcType=BIGINT},</if>
+            <if test="name != null">name = #{name,jdbcType=VARCHAR},</if>
+            <if test="size != null">size = #{size,jdbcType=VARCHAR},</if>
+            <if test="address != null">address = #{address,jdbcType=VARCHAR},</if>
+            <if test="description != null">description = #{description,jdbcType=VARCHAR},</if>
+            <if test="logo != null">logo = #{logo,jdbcType=VARCHAR},</if>
+            updated_at = now()
+        </set>
+        where hr_id = #{hrId}
+    </update>
+
+</mapper>
